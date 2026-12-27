@@ -1,0 +1,40 @@
+name: Publish signed APK
+
+on:
+  push:
+    branches: ['release/v*']
+    paths:
+      - '.publish/english-quest.apk'
+      - '.publish/update.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: english-quest-release
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Проверить файлы выпуска
+        env:
+          RELEASE_BRANCH: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' '.publish/english-quest.apk' '.publish/update.json')"
+          python3 tools/release_metadata.py "${RELEASE_BRANCH#release/}" --staged
+      - name: Опубликовать выпуск
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${RELEASE_BRANCH#release/}"
+          gh release create "$tag" .publish/english-quest.apk .publish/update.json \
+            --target "$(git rev-parse HEAD^)" --latest --title "Английский квест $tag" --generate-notes
