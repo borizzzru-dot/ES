@@ -55,7 +55,7 @@ fun QuestTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun QuestHeader(lesson: Lesson?, onBack: () -> Unit) {
+fun QuestHeader(lesson: Lesson?, onBack: () -> Unit, stars: Int?) {
     Surface(color = Paper) {
         Row(
             Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 64.dp).padding(horizontal = 18.dp, vertical = 6.dp),
@@ -66,7 +66,8 @@ fun QuestHeader(lesson: Lesson?, onBack: () -> Unit) {
                 Box(Modifier.size(36.dp).background(Forest, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
                     QuestIcon("book", Honey, Modifier.size(23.dp))
                 }
-                Text("Английский квест", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                Text("Английский квест", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                if (stars != null) Text("★ $stars", Modifier.semantics { contentDescription = "Звёзд: $stars" }, color = Forest, fontWeight = FontWeight.Bold)
             } else {
                 IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "Назад" }) {
                     QuestIcon("back", Forest, Modifier.size(25.dp))
@@ -85,7 +86,7 @@ fun QuestNav(destination: String, navigate: (String) -> Unit) {
             listOf(
                 Triple("route", "Карта", "map"),
                 Triple("review", if (compact) "Ошибки" else "Повторить", "review"),
-                Triple("parents", "Взрослым", "shield"),
+                Triple("parents", "Настройки", "shield"),
             ).forEach { (page, name, icon) ->
                     NavigationBarItem(
                         selected = destination == page,

@@ -115,7 +115,7 @@ fun RoutePage(
             }
         }
         item {
-            Text("Уроки", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black,
+            Text("Темы", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black,
                 modifier = Modifier.padding(top = 5.dp))
         }
         itemsIndexed(lessons, key = { _, lesson -> lesson.id }) { index, lesson ->
@@ -190,35 +190,6 @@ fun ReviewPage(
 }
 
 @Composable
-fun StudyPage(modifier: Modifier, lesson: Lesson, play: (Word) -> Unit, start: () -> Unit) {
-    QuestPage(modifier) {
-        item { QuestTitle("Слова и фразы") }
-        item { Text("Послушай и повтори вслух.", color = Muted, style = MaterialTheme.typography.bodyLarge) }
-        itemsIndexed(lesson.words + lesson.phrase, key = { _, word -> word.audio }) { _, word ->
-            Surface(
-                onClick = { play(word) },
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Послушать: ${word.english}" },
-                color = Cream, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Line),
-            ) {
-                Row(
-                    Modifier.padding(14.dp).heightIn(min = 46.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(word.english, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(word.russian, color = Muted)
-                    }
-                    Box(Modifier.size(44.dp).background(Mist, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                        QuestIcon("sound", Forest, Modifier.size(24.dp))
-                    }
-                }
-            }
-        }
-        item { WideButton("К заданиям", onClick = start) }
-    }
-}
-
-@Composable
 fun WideButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     Button(onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled) {
         Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -232,6 +203,7 @@ fun QuizPage(
     retry: List<Int>,
     play: (Word) -> Unit,
     stopAudio: () -> Unit,
+    feedback: (Boolean) -> Unit,
     onFinish: (List<Int>) -> Unit,
     onReview: (List<Int>) -> Unit,
     onExit: () -> Unit,
@@ -329,7 +301,9 @@ fun QuizPage(
                 val ready = if (current.kind == ExerciseKind.ORDER) picked.size == current.correct.size else picked.isNotEmpty()
                 WideButton("Проверить", ready) {
                     checked = true
-                    if (!current.accepts(picked)) errors = errors + queue[position]
+                    val valid = current.accepts(picked)
+                    if (!valid) errors = errors + queue[position]
+                    feedback(valid)
                 }
             } else {
                 val right = current.accepts(picked)

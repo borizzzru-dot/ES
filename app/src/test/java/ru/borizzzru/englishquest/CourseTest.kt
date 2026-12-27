@@ -11,13 +11,17 @@ class CourseTest {
     private val assets = File("src/main/assets")
 
     @Test
-    fun everyGradeHasEightPlayableLessonsWithOfflineSpeech() {
+    fun everyGradeHasTwelvePlayableLessonsWithOfflineSpeech() {
         val course = File(assets, "course.txt").useLines { parseCourse(it) }
-        assertEquals(mapOf(2 to 8, 3 to 8, 4 to 8), course.groupingBy(Lesson::grade).eachCount())
+        assertEquals(mapOf(2 to 12, 3 to 12, 4 to 12), course.groupingBy(Lesson::grade).eachCount())
         assertEquals(course.size, course.map(Lesson::id).toSet().size)
 
         val speech = File(assets, "speech")
-        val expected = course.flatMap { (it.words + it.phrase).map(Word::audio) }.toSet()
+        val lessonClips = course.flatMap { (it.words + it.phrase).map(Word::audio) }.toSet()
+        val expected = lessonClips + lessonClips.map { "${it}_ru" } + ('a'..'z').map { "letter_$it" }
+        val transcribed = File(assets, "pronunciation.tsv").readLines().associate { it.substringBefore('\t') to it.substringAfter('\t') }
+        assertEquals(lessonClips, transcribed.keys)
+        assertTrue(transcribed.values.all { it.isNotBlank() && "undefined" !in it })
         val found = mutableSetOf<String>()
         File(speech, "clips.txt").forEachLine { line ->
             val (id, pack, offsetValue, sizeValue) = line.split('|')
@@ -33,6 +37,18 @@ class CourseTest {
         assertEquals(expected, found)
 
         course.forEach { lesson ->
+            Game.entries.forEach { game ->
+                val rounds = wordRounds(lesson, game)
+                assertEquals(lesson.words.toSet(), rounds.map(WordRound::word).toSet())
+                rounds.forEach { round ->
+                    val indices = round.choices.indices.toMutableList()
+                    val answer = round.solution.map { token ->
+                        indices.first { round.choices[it] == token }.also { indices.remove(it) }
+                    }
+                    assertTrue(round.correct(answer))
+                    assertFalse(round.correct(emptyList()))
+                }
+            }
             val questions = exercises(lesson, 42L)
             assertEquals(ExerciseKind.entries.toSet(), questions.map(Exercise::kind).toSet())
             questions.forEach { question ->
@@ -48,5 +64,13 @@ class CourseTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun recognitionAcceptsWholeWordsAndLetterNames() {
+        assertTrue(matchesReading("living room", listOf("Living room.")))
+        assertTrue(matchesReading("B", listOf("bee")))
+        assertFalse(matchesReading("cat", listOf("cats", "cat food")))
+        assertFalse(matchesReading("A", emptyList()))
     }
 }

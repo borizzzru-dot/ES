@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)]
     [string]$Ffmpeg,
-    [string]$Voice = 'Microsoft Zira Desktop'
+    [string]$Voice = 'Microsoft Zira Desktop',
+    [string]$RussianVoice = 'Microsoft Irina Desktop'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,7 +24,8 @@ $index = [System.Collections.Generic.List[string]]::new()
 $wave = Join-Path $scratch 'clip.wav'
 $ogg = Join-Path $scratch 'clip.ogg'
 
-function Add-Clip($text, $id, $pack) {
+function Add-Clip($text, $id, $pack, $clipVoice) {
+    $speaker.SelectVoice($clipVoice)
     $speaker.SetOutputToWaveFile($wave, $format)
     $speaker.Speak($text)
     $speaker.SetOutputToNull()
@@ -42,7 +44,7 @@ try {
         $grade = $fields[0]
         $counts[$grade] = [int]$counts[$grade] + 1
         $id = "g${grade}_$($counts[$grade])"
-        $part = if ($counts[$grade] -le 4) { 1 } else { 2 }
+        $part = [Math]::Ceiling($counts[$grade] / 2)
         $pack = "grade$grade-$part"
         if (!$packs.ContainsKey($pack)) {
             $packs[$pack] = [System.IO.File]::Create((Join-Path $output "$pack.pack"))
@@ -50,11 +52,20 @@ try {
         $wordNumber = 0
         foreach ($entry in $fields[3].Split(';')) {
             $wordNumber++
-            Add-Clip ($entry.Trim().Split('~')[0]) "${id}_$wordNumber" $pack
+            $pair = $entry.Trim().Split('~')
+            Add-Clip $pair[0] "${id}_$wordNumber" $pack $Voice
+            Add-Clip $pair[1] "${id}_${wordNumber}_ru" $pack $RussianVoice
         }
-        Add-Clip ($fields[4]) "${id}_phrase" $pack
+        Add-Clip $fields[4] "${id}_phrase" $pack $Voice
+        Add-Clip $fields[5] "${id}_phrase_ru" $pack $RussianVoice
     }
-    [System.IO.File]::WriteAllLines((Join-Path $output 'clips.txt'), $index)
+    $packs['alphabet'] = [System.IO.File]::Create((Join-Path $output 'alphabet.pack'))
+    $names = @('ay','bee','see','dee','ee','eff','gee','aitch','eye','jay','kay','ell','em','en','oh','pee','cue','are','ess','tee','you','vee','double you','ex','why','zee')
+    for ($i = 0; $i -lt $names.Count; $i++) {
+        $letter = [char]([int][char]'a' + $i)
+        Add-Clip $names[$i] "letter_$letter" 'alphabet' $Voice
+    }
+    [System.IO.File]::WriteAllText((Join-Path $output 'clips.txt'), ($index -join "`n") + "`n")
 }
 finally {
     $speaker.Dispose()

@@ -23,3 +23,15 @@
 4|В магазине|🛍️|price~цена; change~сдача; receipt~чек; cash~наличные|How much is this bag?|Сколько стоит эта сумка?
 4|Планы на выходные|⛺|tomorrow~завтра; next week~на следующей неделе; weekend~выходные; holiday~каникулы|We are going to visit the museum.|Мы собираемся посетить музей.
 4|Маленькие истории|📚|first~сначала; then~затем; suddenly~вдруг; finally~наконец|Finally, the dog found its way home.|Наконец собака нашла дорогу домой.
+2|Игрушки|🧸|doll~кукла; train~поезд; robot~робот; teddy bear~плюшевый медвежонок|I have a toy train.|У меня есть игрушечный поезд.
+2|Лицо и тело|🖐️|hand~кисть руки; nose~нос; ear~ухо; mouth~рот|Touch your nose.|Дотронься до носа.
+2|Формы|🔷|circle~круг; square~квадрат; triangle~треугольник; star~звезда|Can you find a circle?|Можешь найти круг?
+2|Звери в зоопарке|🦁|lion~лев; tiger~тигр; zebra~зебра; monkey~обезьяна|The monkey can jump.|Обезьяна умеет прыгать.
+3|Чувства|🙂|happy~радостный; sad~грустный; tired~уставший; angry~сердитый|I feel happy today.|Мне сегодня радостно.
+3|Транспорт|🚆|bus~автобус; car~машина; bicycle~велосипед; plane~самолёт|We go by bus.|Мы едем на автобусе.
+3|Времена года|🍂|spring~весна; summer~лето; autumn~осень; winter~зима|It is cold in winter.|Зимой холодно.
+3|Помогаем дома|🧹|clean~убирать; wash~мыть; cook~готовить; sweep~подметать|I wash the dishes.|Я мою посуду.
+4|Природа вокруг|🏞️|forest~лес; mountain~гора; river~река; lake~озеро|The river is near the forest.|Река рядом с лесом.
+4|Кем работают люди|👩‍🔬|doctor~врач; teacher~учитель; pilot~пилот; firefighter~пожарный|My aunt is a pilot.|Моя тётя — пилот.
+4|Время и расписание|⌚|noon~полдень; midnight~полночь; early~рано; late~поздно|We have lunch at noon.|Мы обедаем в полдень.
+4|Бережём природу|🌱|reuse~использовать снова; recycle~перерабатывать; save~экономить; litter~мусор|We recycle paper at school.|Мы сдаём бумагу на переработку в школе.

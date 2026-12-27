@@ -2,6 +2,8 @@ package ru.borizzzru.englishquest
 
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -139,6 +141,20 @@ private fun QuestApp(
     var session by rememberSaveable { mutableIntStateOf(0) }
     var retry by rememberSaveable(stateSaver = IntListSaver) { mutableStateOf(emptyList()) }
     var revision by remember { mutableIntStateOf(0) }
+    val settings = remember(preferences) { PracticeSettings(preferences) }
+    val stars = remember(revision, settings) { settings.stars() }
+    var activeGame by rememberSaveable { mutableStateOf(Game.Hear.name) }
+    val tone = remember { runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 32) }.getOrNull() }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(tone, owner) {
+        val monitor = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) tone?.stopTone() }
+        owner.lifecycle.addObserver(monitor)
+        onDispose { owner.lifecycle.removeObserver(monitor); tone?.release() }
+    }
+    val feedback: (Boolean) -> Unit = { correct ->
+        stopAudio()
+        if (settings.enabled("sound")) tone?.startTone(if (correct) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 115)
+    }
     val completed = remember(revision, lessons) {
         lessons.filter { preferences.getBoolean("done_${it.id}", false) }.map { it.id }.toSet()
     }
@@ -149,12 +165,12 @@ private fun QuestApp(
         }
     }
     val current = lessons.firstOrNull { it.id == lessonId }
-    val inLesson = current != null && destination in listOf("study", "quiz")
+    val inLesson = current != null && destination in listOf("study", "quiz", "activities", "game", "writing", "reading")
     val context = androidx.compose.ui.platform.LocalContext.current
     val updates = remember(context) { Updates(context) }
     var updateState by remember(updates) { mutableStateOf(updates.cached()) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(updates) { updateState = updates.check() }
+    LaunchedEffect(updates) { if (settings.enabled("autoUpdate")) updateState = updates.check() }
 
     fun go(where: String) {
         stopAudio()
@@ -168,9 +184,15 @@ private fun QuestApp(
         go(if (errors.isEmpty()) "study" else "quiz")
     }
 
-    BackHandler(destination != "route") {
-        go(if (destination == "quiz" && retry.isEmpty()) "study" else "route")
+    fun goBack() {
+        go(when (destination) {
+            "game", "writing", "reading" -> "activities"
+            "activities" -> "study"
+            "quiz" -> if (retry.isEmpty()) "study" else "review"
+            else -> "route"
+        })
     }
+    BackHandler(destination != "route", onBack = ::goBack)
 
     Scaffold(
         containerColor = Paper,
@@ -178,7 +200,8 @@ private fun QuestApp(
         topBar = {
             QuestHeader(
                 lesson = if (inLesson) current else null,
-                onBack = { go(if (destination == "quiz" && retry.isEmpty()) "study" else "route") }
+                onBack = ::goBack,
+                stars = if (settings.enabled("stars")) stars else null,
             )
         },
         bottomBar = {
@@ -189,17 +212,30 @@ private fun QuestApp(
     ) { padding ->
         val frame = Modifier.fillMaxSize().padding(padding)
         when {
-            destination == "parents" -> ParentPage(frame, updates, updateState) {
+            destination == "parents" -> ParentPage(frame, updates, updateState, settings, onSettings = { revision++ }) {
                 updateState = UpdateState.Checking
                 scope.launch { updateState = updates.check(force = true) }
             }
             destination == "review" -> ReviewPage(frame, lessons, mistakes, ::openLesson)
-            destination == "study" && current != null -> StudyPage(frame, current, play) { go("quiz") }
+            destination == "study" && current != null -> VocabularyPage(frame, current, settings, play, { go("activities") }) { go("quiz") }
+            destination == "activities" && current != null -> TopicActivities(frame, current, settings) { mode ->
+                if (mode in listOf("writing", "reading", "quiz")) go(mode) else { activeGame = mode; go("game") }
+            }
+            destination == "game" && current != null -> key(current.id, activeGame) {
+                WordGamePage(frame, current, Game.valueOf(activeGame), settings, play, feedback, { revision++ }) { go("activities") }
+            }
+            destination == "writing" && current != null -> HandwritingPage(frame, current, settings, play, feedback) { revision++ }
+            destination == "reading" && current != null -> ReadingPage(frame, current, settings, play, stopAudio, feedback) { revision++ }
             destination == "quiz" && current != null -> key(current.id, session) {
-                QuizPage(frame, current, retry, play, stopAudio, onFinish = { errors ->
+                QuizPage(frame, current, retry, play, stopAudio, feedback, onFinish = { errors ->
                     preferences.edit {
                         putStringSet("errors_${current.id}", errors.map(Int::toString).toSet())
                         if (retry.isEmpty()) putBoolean("done_${current.id}", true)
+                    }
+                    if (retry.isEmpty()) {
+                        val total = exercises(current, current.id.hashCode().toLong()).size
+                        val correct = total - errors.size
+                        settings.award("${current.id}_quiz", if (correct == 0) 0 else (3 * correct + total - 1) / total)
                     }
                     revision++
                 }, onReview = { openLesson(current, it) }, onExit = {
