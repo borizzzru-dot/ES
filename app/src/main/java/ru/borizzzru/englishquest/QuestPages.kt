@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalDensity
 
@@ -51,23 +52,35 @@ fun RoutePage(
     }
     QuestPage(modifier) {
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                for (level in 2..4) {
-                    val selected = grade == level
-                    FilterChip(
-                        selected = selected, onClick = { onGrade(level) },
-                        label = {
-                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text("$level класс", fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)
-                            }
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Forest, selectedLabelColor = Color.White,
-                            containerColor = Cream, labelColor = Ink,
-                        ),
-                    )
+            BoxWithConstraints {
+                val compact = maxWidth < 310.dp || LocalDensity.current.fontScale >= 1.3f
+                Column {
+                    if (compact) Text("Выбери класс", style = MaterialTheme.typography.labelLarge, color = Muted)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        for (level in 2..4) {
+                            val selected = grade == level
+                            FilterChip(
+                                selected = selected, onClick = { onGrade(level) },
+                                label = {
+                                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            if (compact) "$level" else "$level класс",
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                            modifier = if (compact) Modifier.clearAndSetSemantics {
+                                                contentDescription = "$level класс"
+                                            } else Modifier,
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = Forest, selectedLabelColor = Color.White,
+                                    containerColor = Cream, labelColor = Ink,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -93,7 +106,10 @@ fun RoutePage(
                             onClick = { onLesson(next) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 49.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Honey, contentColor = Ink),
-                        ) { Text(if (done == 0) "Начать маршрут" else "Продолжить", fontWeight = FontWeight.Bold) }
+                        ) {
+                            Text(if (done == 0) "Начать маршрут" else "Продолжить",
+                                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
                     }
                 }
             }
@@ -205,7 +221,7 @@ fun StudyPage(modifier: Modifier, lesson: Lesson, play: (Word) -> Unit, start: (
 @Composable
 fun WideButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
     Button(onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = enabled) {
-        Text(text, fontWeight = FontWeight.Bold)
+        Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 

@@ -16,12 +16,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -77,16 +79,25 @@ fun QuestHeader(lesson: Lesson?, onBack: () -> Unit) {
 
 @Composable
 fun QuestNav(destination: String, navigate: (String) -> Unit) {
-    NavigationBar(containerColor = Cream, tonalElevation = 0.dp) {
-        listOf(Triple("route", "Карта", "map"), Triple("review", "Повторить", "review"), Triple("parents", "Взрослым", "shield"))
-            .forEach { (page, name, icon) ->
-                NavigationBarItem(
-                    selected = destination == page,
-                    onClick = { navigate(page) },
-                    icon = { QuestIcon(icon, if (destination == page) Forest else Muted, Modifier.size(22.dp)) },
-                    label = { Text(name, textAlign = TextAlign.Center) },
-                )
-            }
+    BoxWithConstraints {
+        val compact = maxWidth < 320.dp || LocalDensity.current.fontScale >= 1.3f
+        NavigationBar(containerColor = Cream, tonalElevation = 0.dp) {
+            listOf(
+                Triple("route", "Карта", "map"),
+                Triple("review", if (compact) "Ошибки" else "Повторить", "review"),
+                Triple("parents", "Взрослым", "shield"),
+            ).forEach { (page, name, icon) ->
+                    NavigationBarItem(
+                        selected = destination == page,
+                        onClick = { navigate(page) },
+                        icon = { QuestIcon(icon, if (destination == page) Forest else Muted, Modifier.size(22.dp)) },
+                        label = {
+                            Text(name, textAlign = TextAlign.Center, fontSize = if (compact) 11.sp else 12.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                    )
+                }
+        }
     }
 }
 
