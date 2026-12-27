@@ -1,0 +1,25 @@
+# Класс|Тема|Значок|Два и более слова (английский~русский)|Фраза|Перевод
+2|Первое знакомство|👋|hello~привет; goodbye~до свидания; thanks~спасибо; please~пожалуйста|My name is Sam.|Меня зовут Сэм.
+2|Радуга|🌈|red~красный; blue~синий; green~зелёный; yellow~жёлтый|The sun is yellow.|Солнце жёлтое.
+2|Считаем до пяти|🎲|one~один; two~два; three~три; four~четыре; five~пять|I see three stars.|Я вижу три звезды.
+2|В школьном рюкзаке|🎒|book~книга; pen~ручка; pencil~карандаш; bag~сумка|This is my book.|Это моя книга.
+2|Домашние любимцы|🐾|cat~кошка; dog~собака; fish~рыбка; rabbit~кролик|I have a cat.|У меня есть кошка.
+2|Моя семья|🏡|mum~мама; dad~папа; sister~сестра; brother~брат|This is my sister.|Это моя сестра.
+2|Фрукты|🍎|apple~яблоко; banana~банан; pear~груша; orange~апельсин|I like apples.|Я люблю яблоки.
+2|Я умею!|🚴|jump~прыгать; run~бегать; swim~плавать; draw~рисовать|I can jump.|Я умею прыгать.
+3|Комнаты дома|🛋️|kitchen~кухня; bedroom~спальня; bathroom~ванная; living room~гостиная|The table is in the kitchen.|Стол на кухне.
+3|Что надеть?|🧢|hat~шляпа; shoes~туфли; coat~пальто; socks~носки|I am wearing blue socks.|На мне синие носки.
+3|Какая погода?|🌦️|sunny~солнечно; rainy~дождливо; windy~ветрено; cloudy~облачно|It is windy today.|Сегодня ветрено.
+3|Мой распорядок|⏰|wake up~просыпаться; have breakfast~завтракать; go to school~идти в школу; go to bed~ложиться спать|I have breakfast at seven.|Я завтракаю в семь.
+3|На завтрак|🥣|bread~хлеб; milk~молоко; cheese~сыр; eggs~яйца|I would like some milk.|Я хотел бы немного молока.
+3|Дни недели|📅|Monday~понедельник; Tuesday~вторник; Wednesday~среда; Thursday~четверг; Friday~пятница|We play football on Friday.|Мы играем в футбол в пятницу.
+3|Где игрушка?|🧸|in~внутри; on~на; under~под; next to~рядом с|The bear is under the chair.|Медвежонок под стулом.
+3|На площадке|🛝|slide~горка; swing~качели; ball~мяч; kite~воздушный змей|Can you fly a kite?|Ты умеешь запускать воздушного змея?
+4|Путешествие по городу|🚌|library~библиотека; station~станция; shop~магазин; park~парк|Where is the library?|Где библиотека?
+4|Покажи дорогу|🧭|turn left~поверни налево; turn right~поверни направо; go straight~иди прямо; cross the street~перейди улицу|Turn left at the park.|Поверни налево у парка.
+4|Чем ты увлекаешься?|🎨|reading~чтение; dancing~танцы; painting~рисование красками; singing~пение|I enjoy reading after school.|Я люблю читать после школы.
+4|Вчера и сегодня|🗓️|yesterday~вчера; today~сегодня; last night~прошлым вечером; this morning~сегодня утром|We watched a film yesterday.|Вчера мы смотрели фильм.
+4|Сравниваем животных|🐘|bigger~больше; smaller~меньше; faster~быстрее; slower~медленнее|A horse is faster than a turtle.|Лошадь быстрее черепахи.
+4|В магазине|🛍️|price~цена; change~сдача; receipt~чек; cash~наличные|How much is this bag?|Сколько стоит эта сумка?
+4|Планы на выходные|⛺|tomorrow~завтра; next week~на следующей неделе; weekend~выходные; holiday~каникулы|We are going to visit the museum.|Мы собираемся посетить музей.
+4|Маленькие истории|📚|first~сначала; then~затем; suddenly~вдруг; finally~наконец|Finally, the dog found its way home.|Наконец собака нашла дорогу домой.
